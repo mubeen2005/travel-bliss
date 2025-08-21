@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel Pro - Secure</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    
+    :root {
+      --primary: #4a3874;
+      --primary-dark: #b19ae6;
+      --primary-light: #e0d1ff;
+      --secondary: #ffd6a5;
+      --danger: #ffb3ba;
+      --danger-dark: #ff9aa3;
+      --success: #b3e5d1;
+      --accent-pink: #ffc9d9;
+      --accent-blue: #b3d9ff;
+      --accent-green: #c9f7d9;
+      --surface: rgba(255, 255, 255, 0.4);
+      --glass: rgba(255, 255, 255, 0.25);
+      --text: #392f4d;
+      --text-muted: #696262;
+      --border: rgba(199, 179, 247, 0.2);
+      --shadow: rgba(90, 77, 114, 0.1);
+      --glow: rgba(62, 53, 81, 0.4);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #fef7ff 0%, #f0f9ff 25%, #fefce8 50%, #f0fdf4 75%, #fef2f2 100%);
+      background-size: 400% 400%;
+      animation: gradientShift 20s ease infinite;
+      min-height: 100vh;
+      color: var(--text);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 80%, rgba(199, 179, 247, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 201, 217, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(255, 214, 165, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 70% 70%, rgba(179, 217, 255, 0.1) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .login-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .login-form {
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px;
+      width: 100%;
+      max-width: 400px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 
+        0 25px 50px var(--shadow),
+        0 0 0 1px rgba(255, 255, 255, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .login-form::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, 
+        transparent, 
+        rgba(255, 255, 255, 0.1), 
+        transparent
+      );
+      transition: left 0.8s;
+    }
+
+    .login-form:hover::before {
+      left: 100%;
+    }
+
+    .login-title {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .lock-icon {
+      display: block;
+      margin: 0 auto 20px;
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent-pink) 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: white;
+      animation: lockPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes lockPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 var(--glow); }
+      50% { transform: scale(1.05); box-shadow: 0 0 0 10px transparent; }
+    }
+
+    .error-message {
+      background: rgba(255, 179, 186, 0.2);
+      border: 1px solid var(--danger);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+      display: none;
+      animation: shake 0.5s ease-in-out;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 0;
+      margin-bottom: 20px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: var(--glass);
+      padding: 10px 20px;
+      border-radius: 25px;
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+    }
+
+    .user-avatar {
+      width: 35px;
+      height: 35px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent-pink) 100%);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+    }
+
+    .logout-btn {
+      background: linear-gradient(135deg, var(--danger) 0%, var(--danger-dark) 100%);
+      color: var(--text);
+      border: none;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .logout-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(255, 179, 186, 0.3);
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 40px 20px;
+      position: relative;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 50px;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      position: relative;
+      animation: titleGlow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes titleGlow {
+      from { filter: drop-shadow(0 0 20px var(--glow)); }
+      to { filter: drop-shadow(0 0 40px var(--glow)); }
+    }
+
+    h1::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, var(--primary), transparent);
+      border-radius: 2px;
+      animation: lineExpand 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes lineExpand {
+      from { width: 50px; opacity: 0.7; }
+      to { width: 150px; opacity: 1; }
+    }
+
+    .section {
+      margin-bottom: 60px;
+    }
+
+    h2 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 30px;
+      position: relative;
+      display: inline-block;
+      padding-left: 20px;
+    }
+
+    h2::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 4px;
+      height: 100%;
+      background: linear-gradient(to bottom, var(--primary), var(--accent-pink));
+      border-radius: 2px;
+      animation: sectionPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes sectionPulse {
+      0%, 100% { opacity: 0.6; transform: translateY(-50%) scaleY(0.8); }
+      50% { opacity: 1; transform: translateY(-50%) scaleY(1.2); }
+    }
+
+    .form-container {
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 30px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .form-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, 
+        transparent, 
+        rgba(255, 255, 255, 0.1), 
+        transparent
+      );
+      transition: left 0.8s;
+    }
+
+    .form-container:hover::before {
+      left: 100%;
+    }
+
+    .form-container:hover {
+      transform: translateY(-5px);
+      box-shadow: 
+        0 20px 40px var(--shadow),
+        0 0 0 1px rgba(255, 255, 255, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 25px;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 16px 20px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 1rem;
+      font-family: inherit;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      backdrop-filter: blur(10px);
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: 
+        0 0 0 4px var(--glow),
+        0 8px 25px rgba(0, 0, 0, 0.15);
+      transform: translateY(-2px);
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: var(--text-muted);
+      transition: all 0.3s ease;
+    }
+
+    input:focus::placeholder,
+    textarea:focus::placeholder {
+      transform: translateY(-2px);
+      opacity: 0.7;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent-pink) 100%);
+      color: var(--text);
+      border: none;
+      border-radius: 12px;
+      padding: 16px 32px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      box-shadow: 0 8px 25px rgba(199, 179, 247, 0.3);
+      width: 100%;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, 
+        transparent, 
+        rgba(255, 255, 255, 0.2), 
+        transparent
+      );
+      transition: left 0.5s;
+    }
+
+    .btn:hover::before {
+      left: 100%;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 15px 35px rgba(199, 179, 247, 0.4);
+    }
+
+    .btn:active {
+      transform: translateY(-1px) scale(0.98);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, var(--danger) 0%, var(--secondary) 100%);
+      box-shadow: 0 8px 25px rgba(255, 179, 186, 0.3);
+      padding: 8px 16px;
+      font-size: 0.875rem;
+      margin-top: 10px;
+      width: auto;
+    }
+
+    .btn-danger:hover {
+      box-shadow: 0 12px 30px rgba(255, 179, 186, 0.4);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 25px;
+      margin-top: 20px;
+    }
+
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 25px;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      animation: cardSlideIn 0.6s ease-out forwards;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    @keyframes cardSlideIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--accent-pink), var(--accent-blue), var(--accent-green));
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 
+        0 25px 50px var(--shadow),
+        0 0 0 1px rgba(255, 255, 255, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .poster-img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      transition: all 0.3s ease;
+      filter: brightness(0.9);
+    }
+
+    .poster-img:hover {
+      filter: brightness(1.1) saturate(1.2);
+      transform: scale(1.05);
+    }
+
+    .review-content {
+      margin-bottom: 15px;
+    }
+
+    .review-name {
+      font-weight: 600;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+      font-size: 1.1rem;
+    }
+
+    .review-text {
+      color: var(--text-muted);
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-muted);
+    }
+
+    .loading::after {
+      content: '';
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--primary);
+      border-radius: 50%;
+      border-top-color: transparent;
+      animation: spin 1s linear infinite;
+      margin-left: 10px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .particle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: var(--primary);
+      border-radius: 50%;
+      opacity: 0.3;
+      animation: float 20s linear infinite;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(100vh) translateX(0px);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.3;
+      }
+      90% {
+        opacity: 0.3;
+      }
+      100% {
+        transform: translateY(-100px) translateX(100px);
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 20px 15px;
+      }
+      
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .form-container {
+        padding: 20px;
+      }
+      
+      h1 {
+        font-size: 2.5rem;
+        margin-bottom: 30px;
+      }
+      
+      .btn {
+        padding: 14px 24px;
+      }
+      
+      .header-bar {
+        flex-direction: column;
+        gap: 15px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      h1 {
+        font-size: 2rem;
+      }
+      
+      .form-container, .login-form {
+        padding: 15px;
+      }
+      
+      input, textarea {
+        padding: 12px 16px;
+      }
+    }
+
+    @keyframes successPulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .success-feedback {
+      animation: successPulse 0.6s ease-in-out;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="particles" id="particles"></div>
+  
+
+  <div id="loginScreen" class="login-container">
+    <form id="loginForm" class="login-form">
+      <div class="lock-icon">🔒</div>
+      <h2 class="login-title">Admin Login</h2>
+      <div id="errorMessage" class="error-message"></div>
+      
+      <div class="input-group">
+        <input type="text" id="username" placeholder="Username" required>
+      </div>
+      <div class="input-group">
+        <input type="password" id="password" placeholder="Password" required>
+      </div>
+      <button type="submit" class="btn">LOGIN</button>
+    </form>
+  </div>
+
+  <div id="adminPanel" class="hidden">
+    <div class="container">
+      <div class="header-bar">
+        <h1>Admin Panel</h1>
+        <div class="user-info">
+          <div class="user-avatar" id="userAvatar">A</div>
+          <span id="welcomeText">Welcome, Admin</span>
+          <button onclick="logout()" class="logout-btn">Logout</button>
+        </div>
+      </div>
+
+
+      <div class="section">
+        <h2>🎨 Upload Poster URL</h2>
+        <div class="form-container">
+          <form id="posterForm">
+            <div class="input-group">
+              <input type="text" id="posterUrl" placeholder="Enter stunning poster URL" required>
+            </div>
+            <button type="submit" class="btn">Add Poster</button>
+          </form>
+        </div>
+        <div id="posterList" class="grid"></div>
+      </div>
+
+
+      <div class="section">
+        <h2>⭐ Manage Reviews</h2>
+        <div class="form-container">
+          <form id="reviewForm">
+            <div class="input-group">
+              <input type="text" id="reviewName" placeholder="Reviewer name" required>
+            </div>
+            <div class="input-group">
+              <textarea id="reviewText" placeholder="Share your amazing review..." required></textarea>
+            </div>
+            <button type="submit" class="btn">Add Review</button>
+          </form>
+        </div>
+        <div id="reviewList" class="grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = "http://localhost:5000/api";
+    
+
+    const ADMIN_CREDENTIALS = {
+      username: "admin",
+      password: "admin123"
+    };
+
+
+    let isAuthenticated = false;
+
+
+    function createParticles() {
+      const particlesContainer = document.getElementById('particles');
+      for (let i = 0; i < 50; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 20 + 's';
+        particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+        particlesContainer.appendChild(particle);
+      }
+    }
+
+
+    function animateCards(container) {
+      const cards = container.querySelectorAll('.card');
+      cards.forEach((card, index) => {
+        card.style.animationDelay = index * 0.1 + 's';
+      });
+    }
+
+    function showSuccessFeedback(element) {
+      element.classList.add('success-feedback');
+      setTimeout(() => {
+        element.classList.remove('success-feedback');
+      }, 600);
+    }
+
+
+    function showError(message) {
+      const errorElement = document.getElementById('errorMessage');
+      errorElement.textContent = message;
+      errorElement.style.display = 'block';
+      setTimeout(() => {
+        errorElement.style.display = 'none';
+      }, 3000);
+    }
+
+
+    function login(username, password) {
+      if (username === ADMIN_CREDENTIALS.username && password === ADMIN_CREDENTIALS.password) {
+        isAuthenticated = true;
+        
+
+        sessionStorage.setItem('adminAuth', 'true');
+        sessionStorage.setItem('adminUser', username);
+        
+        // Update UI
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('adminPanel').classList.remove('hidden');
+        
+        // Update user info
+        const userAvatar = document.getElementById('userAvatar');
+        const welcomeText = document.getElementById('welcomeText');
+        userAvatar.textContent = username.charAt(0).toUpperCase();
+        welcomeText.textContent = `Welcome, ${username}`;
+        
+        // Load data
+        fetchPosters();
+        fetchReviews();
+        
+        return true;
+      } else {
+        showError('Invalid username or password');
+        return false;
+      }
+    }
+
+    function logout() {
+      isAuthenticated = false;
+      sessionStorage.removeItem('adminAuth');
+      sessionStorage.removeItem('adminUser');
+      
+      // Reset UI
+      document.getElementById('adminPanel').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+      
+      // Clear forms
+      document.getElementById('loginForm').reset();
+      document.getElementById('posterForm').reset();
+      document.getElementById('reviewForm').reset();
+    }
+
+    function checkAuth() {
+      const authStatus = sessionStorage.getItem('adminAuth');
+      const storedUser = sessionStorage.getItem('adminUser');
+      
+      if (authStatus === 'true' && storedUser) {
+        isAuthenticated = true;
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('adminPanel').classList.remove('hidden');
+        
+        // Update user info
+        const userAvatar = document.getElementById('userAvatar');
+        const welcomeText = document.getElementById('welcomeText');
+        userAvatar.textContent = storedUser.charAt(0).toUpperCase();
+        welcomeText.textContent = `Welcome, ${storedUser}`;
+        
+        // Load data
+        fetchPosters();
+        fetchReviews();
+      }
+    }
+
+    // Protect API calls
+    function requireAuth() {
+      if (!isAuthenticated) {
+        logout();
+        return false;
+      }
+      return true;
+    }
+
+    // Login form handler
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      
+      login(username, password);
+    });
+
+    // ================== POSTERS ==================
+    async function fetchPosters() {
+      if (!requireAuth()) return;
+      
+      const container = document.getElementById("posterList");
+      container.innerHTML = '<div class="loading">Loading posters...</div>';
+      
+      try {
+        const res = await fetch(`${API}/posters`);
+        const posters = await res.json();
+        container.innerHTML = "";
+        
+        posters.forEach(poster => {
+          const div = document.createElement("div");
+          div.className = "card";
+          div.innerHTML = `
+            <img src="${poster.url}" alt="Poster" class="poster-img" loading="lazy">
+            <button class="btn btn-danger" onclick="deletePoster('${poster._id}')">Delete</button>
+          `;
+          container.appendChild(div);
+        });
+        
+        animateCards(container);
+      } catch (error) {
+        container.innerHTML = '<div class="loading">Failed to load posters</div>';
+      }
+    }
+
+    async function addPoster(url) {
+      if (!requireAuth()) return;
+      
+      try {
+        await fetch(`${API}/posters`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url })
+        });
+        fetchPosters();
+        showSuccessFeedback(document.getElementById("posterForm"));
+      } catch (error) {
+        console.error('Error adding poster:', error);
+      }
+    }
+
+    async function deletePoster(id) {
+      if (!requireAuth()) return;
+      
+      try {
+        await fetch(`${API}/posters/${id}`, { method: "DELETE" });
+        fetchPosters();
+      } catch (error) {
+        console.error('Error deleting poster:', error);
+      }
+    }
+
+    document.getElementById("posterForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const url = document.getElementById("posterUrl").value;
+      addPoster(url);
+      e.target.reset();
+    });
+
+    // ================== REVIEWS ==================
+    async function fetchReviews() {
+      if (!requireAuth()) return;
+      
+      const container = document.getElementById("reviewList");
+      container.innerHTML = '<div class="loading">Loading reviews...</div>';
+      
+      try {
+        const res = await fetch(`${API}/reviews`);
+        const reviews = await res.json();
+        container.innerHTML = "";
+        
+        reviews.forEach(review => {
+          const div = document.createElement("div");
+          div.className = "card";
+          div.innerHTML = `
+            <div class="review-content">
+              <div class="review-name">${review.name}</div>
+              <div class="review-text">${review.text}</div>
+            </div>
+            <button class="btn btn-danger" onclick="deleteReview('${review._id}')">Delete</button>
+          `;
+          container.appendChild(div);
+        });
+        
+        animateCards(container);
+      } catch (error) {
+        container.innerHTML = '<div class="loading">Failed to load reviews</div>';
+      }
+    }
+
+    
+
+    
+
+    async function addReview(name, text) {
+      if (!requireAuth()) return;
+      
+      try {
+        await fetch(`${API}/reviews`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, text })
+        });
+        fetchReviews();
+        showSuccessFeedback(document.getElementById("reviewForm"));
+      } catch (error) {
+        console.error('Error adding review:', error);
+      }
+    }
+
+    async function deleteReview(id) {
+      try {
+        await fetch(`${API}/reviews/${id}`, { method: "DELETE" });
+        fetchReviews();
+      } catch (error) {
+        console.error('Error deleting review:', error);
+      }
+    }
+
+    document.getElementById("reviewForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const name = document.getElementById("reviewName").value;
+      const text = document.getElementById("reviewText").value;
+      addReview(name, text);
+      e.target.reset();
+    });
+
+    // Initialize
+    createParticles();
+    fetchPosters();
+    fetchReviews();
+  </script>
+</body>
+
+</html>
